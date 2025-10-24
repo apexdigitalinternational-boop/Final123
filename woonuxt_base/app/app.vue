@@ -1,52 +1,68 @@
 <script setup lang="ts">
+// Import Nuxt and composable utilities
 const route = useRoute();
 const { isShowingCart, toggleCart } = useCart();
 const { isShowingMobileMenu, toggleMobileMenu, addBodyClass, removeBodyClass } = useHelpers();
 const { siteName } = useAppConfig();
 
+// Closes both the cart and mobile menu overlays
 const closeCartAndMenu = () => {
   toggleCart(false);
   toggleMobileMenu(false);
 };
 
+// Watch for cart or mobile menu opening to lock page scroll
 watch([isShowingCart, isShowingMobileMenu], () => {
   isShowingCart.value || isShowingMobileMenu.value ? addBodyClass('overflow-hidden') : removeBodyClass('overflow-hidden');
 });
 
+// Close overlays when route changes (e.g., user navigates)
 watch(
   () => route.path,
   () => closeCartAndMenu(),
 );
 
+// Set dynamic page title using site name
 useHead({
   titleTemplate: `%s - ${siteName}`,
 });
 </script>
 
 <template>
+  <!-- Nuxt loading bar shown during route changes -->
   <NuxtLoadingIndicator />
   <div class="flex flex-col min-h-screen">
+    <!-- Site header with navigation -->
     <AppHeader />
 
+    <!-- Slide-in cart overlay -->
     <Transition name="slide-from-right">
       <LazyCart v-if="isShowingCart" />
     </Transition>
 
+    <!-- Slide-in mobile menu overlay -->
     <Transition name="slide-from-left">
       <MobileMenu v-if="isShowingMobileMenu" />
     </Transition>
 
+    <!-- Main page content rendered by Nuxt -->
     <NuxtPage />
 
+    <!-- Dimmed overlay when cart or menu is open, closes overlays on click -->
     <Transition name="fade">
       <div v-if="isShowingCart || isShowingMobileMenu" class="bg-black opacity-25 inset-0 z-40 fixed" @click="closeCartAndMenu" />
     </Transition>
 
+    <!-- Footer is lazy-loaded and hydrated only when visible -->
     <LazyAppFooter hydrate-on-visible />
   </div>
 </template>
 
 <style lang="postcss">
+/*
+  Global styles for background and text color, smooth scrolling, and image rendering.
+  Tailwind utility classes applied via @apply for consistency.
+*/
 html,
 body {
   @apply bg-gray-100 text-gray-900;

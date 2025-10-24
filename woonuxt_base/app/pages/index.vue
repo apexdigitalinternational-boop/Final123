@@ -1,13 +1,19 @@
 <script lang="ts" setup>
+// Import product ordering enum from WooNuxt
 import { ProductsOrderByEnum } from '#woo';
+
+// Get site metadata from app config
 const { siteName, description, shortDescription, siteImage } = useAppConfig();
 
+// Fetch top 6 product categories using GraphQL
 const { data } = await useAsyncGql('getProductCategories', { first: 6 });
 const productCategories = data.value?.productCategories?.nodes || [];
 
+// Fetch 5 most popular products using GraphQL
 const { data: productData } = await useAsyncGql('getProducts', { first: 5, orderby: ProductsOrderByEnum.POPULARITY });
 const popularProducts = productData.value.products?.nodes || [];
 
+// Set up SEO meta tags for the homepage
 useSeoMeta({
   title: `Home`,
   ogTitle: siteName,
@@ -20,8 +26,10 @@ useSeoMeta({
 
 <template>
   <main>
+    <!-- Hero banner at the top of the homepage -->
     <HeroBanner />
 
+    <!-- Brand logos section -->
     <div class="container flex flex-wrap items-center justify-center my-16 text-center gap-x-8 gap-y-4 brand lg:justify-between">
       <img src="/images/logoipsum-211.svg" alt="Brand 1" width="132" height="35" />
       <img src="/images/logoipsum-221.svg" alt="Brand 2" width="119" height="30" />
@@ -31,16 +39,19 @@ useSeoMeta({
       <img src="/images/logoipsum-215.svg" alt="Brand 6" width="132" height="40" />
     </div>
 
+    <!-- Shop by category section -->
     <section class="container my-16">
       <div class="flex items-end justify-between">
         <h2 class="text-lg font-semibold md:text-2xl">{{ $t('messages.shop.shopByCategory') }}</h2>
         <NuxtLink class="text-primary" to="/categories">{{ $t('messages.general.viewAll') }}</NuxtLink>
       </div>
       <div class="grid justify-center grid-cols-2 gap-4 mt-8 md:grid-cols-3 lg:grid-cols-6">
+        <!-- Render a card for each product category -->
         <CategoryCard v-for="(category, i) in productCategories" :key="i" class="w-full" :node="category" />
       </div>
     </section>
 
+    <!-- Features section: shipping, money back, secure payment, support -->
     <section class="container grid gap-4 my-24 md:grid-cols-2 lg:grid-cols-4">
       <div class="flex items-center gap-8 p-8 bg-white rounded-lg">
         <img src="/icons/box.svg" width="60" height="60" alt="Free Shipping" loading="lazy" />
@@ -72,6 +83,7 @@ useSeoMeta({
       </div>
     </section>
 
+    <!-- Popular products section -->
     <section class="container my-16" v-if="popularProducts">
       <div class="flex items-end justify-between">
         <h2 class="text-lg font-semibold md:text-2xl">{{ $t('messages.shop.popularProducts') }}</h2>
